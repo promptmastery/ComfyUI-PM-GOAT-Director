@@ -11,7 +11,7 @@ const LOAD = "MiniMaxH3MotionContextLoadLatent";
 const SAVE = "MiniMaxH3MotionContextSaveLatent";
 const MC = "MiniMaxH3MotionContext";
 const UPSCALE = "MiniMaxH3ChainUpscale";
-const MC_MIN = "0.9.3";
+const MC_MIN = "1.0.0";
 const MC_URL = "github.com/NikoDemon80/ComfyUI-H3-Motion-Context";
 const FPS = 24;
 const PROJ_ROOT = "PM-GOAT";
@@ -390,8 +390,8 @@ class Desk {
     if (i > 1 && !this.made(i - 1)) return this.msg(`Make segment ${i - 1} first: segment ${i} continues from it.`);
     if (this.checking) return;                            // a double click while the check runs
     this.checking = true;
-    const old = await this.outdated().finally(() => { this.checking = false; });
-    if (old) { this.auto = false; return this.msg(old); }
+    const problem = await this.packProblem().finally(() => { this.checking = false; });
+    if (problem) { this.auto = false; return this.msg(problem); }
     const later = this.status.clips.filter((c) => c.index > i).map((c) => c.index);
     if (!this.auto && later.length && !confirm(`Segments ${later.join(", ")} were made after segment ${i}. ` +
         `Remaking ${i} leaves them continuing from the old take (remake them too). Go on?`)) return;
@@ -430,19 +430,37 @@ class Desk {
     try { await app.queuePrompt(0, 1); }
     catch (e) { this.running = null; this.auto = false; this.msg("Queue failed: " + e); this.render(); }
   }
-  // An older H3 Motion Context does not know every input the workflow wires into it, and fails only after sampling.
-  // Ask the server which inputs the installed nodes have, and say so before anything is queued.
-  async outdated() {
+  // The workflow only runs with the right H3 Motion Context behind it. Ask the server what is installed and say what is
+  // wrong before anything is queued: another pack using the same node names, a version too old, or a workflow too old.
+  async packProblem() {
+    const nodes = {}, defs = {};
     for (const cls of [LOAD, MC, SAVE, UPSCALE]) {
-      const wired = byClass(cls).flatMap((n) => (n.inputs || []).filter((x) => x.link != null).map((x) => x.name));
-      if (!wired.length) continue;
-      let def;
-      try { def = (await (await api.fetchApi(`/object_info/${cls}`)).json())?.[cls]; } catch (e) { continue; }
-      if (!def?.input) continue;                          // could not tell: let ComfyUI decide
-      const known = { ...def.input.required, ...def.input.optional };
-      const missing = wired.filter((k) => !(k in known));
-      if (missing.length) return `Your H3 Motion Context is too old for this workflow (no "${missing[0]}" input). ` +
-        `Please update it to ${MC_MIN} or later: delete its folder in custom_nodes, install the latest from ${MC_URL}, then restart ComfyUI.`;
+      nodes[cls] = byClass(cls);
+      if (!nodes[cls].length) continue;
+      try { defs[cls] = (await (await api.fetchApi(`/object_info/${cls}`)).json())?.[cls]; }
+      catch (e) { return null; }                          // could not tell: let ComfyUI decide
+    }
+    const update = `Install H3 Motion Context ${MC_MIN} or later: delete its folder in custom_nodes, get the latest from ${MC_URL}, then restart ComfyUI.`;
+    if (nodes[UPSCALE].length && !defs[UPSCALE]) return `H3 Motion Context is missing or too old. ${update}`;
+    const home = defs[UPSCALE]?.python_module;            // only H3 Motion Context has this node
+    for (const cls of [LOAD, MC, SAVE]) {
+      const mod = defs[cls]?.python_module;
+      if (home && mod && mod !== home) return `Another node pack, "${mod.split(".").pop()}", uses the same node names as H3 Motion Context and replaces them. ` +
+        `Disable or remove it, restart ComfyUI, then open the example workflow again.`;
+    }
+    for (const cls of [LOAD, MC, SAVE, UPSCALE]) {
+      const def = defs[cls]?.input;
+      if (!def) continue;
+      const known = { ...def.required, ...def.optional };
+      for (const n of nodes[cls]) {
+        const wired = (n.inputs || []).filter((x) => x.link != null).map((x) => x.name);
+        const extra = wired.filter((k) => !(k in known));
+        const geiru = cls === MC ? widget(n, "geiru_drop")?.value : null;
+        if (cls === MC && !("hold" in known) && (extra.length || (geiru != null && typeof geiru !== "boolean")))
+          return `This workflow was made for H3 Motion Context 0.9, and you have a newer one. Open the example workflow that comes with this version of PM GOAT Director, then pick your project from the list.`;
+        const unwired = ["vae", "context_frames"].filter((k) => k in (def.required || {}) && !wired.includes(k));
+        if (extra.length || unwired.length) return `Your H3 Motion Context is too old for this workflow. ${update}`;
+      }
     }
     return null;
   }

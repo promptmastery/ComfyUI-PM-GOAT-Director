@@ -35,7 +35,6 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      6,
       25,
       30,
       34
@@ -89,7 +88,6 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      3,
       24,
       33
      ]
@@ -364,7 +362,7 @@
    "properties": {
     "Node name for S&R": "MiniMaxH3MotionContextLoadLatent",
     "cnr_id": "comfyui-h3-motion-context",
-    "ver": "0.9.3"
+    "ver": "1.0.0"
    },
    "widgets_values": [
     "director_take1",
@@ -395,23 +393,10 @@
      "link": 2
     },
     {
-     "localized_name": "vae",
-     "name": "vae",
-     "type": "VAE",
-     "link": 3
-    },
-    {
      "localized_name": "latent",
      "name": "latent",
      "type": "LATENT",
      "link": 4
-    },
-    {
-     "localized_name": "context_frames",
-     "name": "context_frames",
-     "shape": 7,
-     "type": "IMAGE",
-     "link": null
     },
     {
      "localized_name": "context_latent",
@@ -419,20 +404,6 @@
      "shape": 7,
      "type": "LATENT",
      "link": 5
-    },
-    {
-     "localized_name": "audio_vae",
-     "name": "audio_vae",
-     "shape": 7,
-     "type": "VAE",
-     "link": 6
-    },
-    {
-     "localized_name": "context_audio",
-     "name": "context_audio",
-     "shape": 7,
-     "type": "AUDIO",
-     "link": null
     },
     {
      "localized_name": "context_length",
@@ -449,15 +420,6 @@
      "type": "INT",
      "widget": {
       "name": "audio_context_length"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "hold",
-     "name": "hold",
-     "type": "COMBO",
-     "widget": {
-      "name": "hold"
      },
      "link": null
     },
@@ -517,12 +479,11 @@
    "properties": {
     "Node name for S&R": "MiniMaxH3MotionContext",
     "cnr_id": "comfyui-h3-motion-context",
-    "ver": "0.9.3"
+    "ver": "1.0.0"
    },
    "widgets_values": [
     "39",
     18,
-    "masked",
     true,
     12
    ]
@@ -853,7 +814,7 @@
    "properties": {
     "Node name for S&R": "MiniMaxH3MotionContextSaveLatent",
     "cnr_id": "comfyui-h3-motion-context",
-    "ver": "0.9.3"
+    "ver": "1.0.0"
    },
    "widgets_values": [
     "director_take1/clip",
@@ -1415,7 +1376,7 @@
    "properties": {
     "Node name for S&R": "MiniMaxH3ChainUpscale",
     "cnr_id": "comfyui-h3-motion-context",
-    "ver": "0.9.3",
+    "ver": "1.0.0",
     "models": [
      {
       "name": "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
@@ -1730,19 +1691,11 @@
    "CONDITIONING"
   ],
   [
-   3,
-   2,
-   0,
-   42,
-   1,
-   "VAE"
-  ],
-  [
    4,
    99,
    1,
    42,
-   2,
+   1,
    "LATENT"
   ],
   [
@@ -1750,16 +1703,8 @@
    41,
    0,
    42,
-   4,
+   2,
    "LATENT"
-  ],
-  [
-   6,
-   1,
-   0,
-   42,
-   5,
-   "VAE"
   ],
   [
    7,
