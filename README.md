@@ -14,6 +14,11 @@ Write the whole take as a list of segments, each with its own prompt, length and
 and only then make segment 2, which continues from the approved segment. A bad segment costs one re-roll of
 that segment only. Everything before it stays as approved.
 
+## What's new
+
+- **2026-12-26 · 1.0.2**: works with H3 Motion Context 1.0.0 (now required; please open the new example workflow).
+  ▶ Make now tells you when Motion Context is too old or another pack replaces its nodes. Install steps added below.
+
 ## The panel
 
 **Project bar**
