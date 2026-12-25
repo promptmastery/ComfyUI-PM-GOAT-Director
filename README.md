@@ -93,6 +93,9 @@ starts ~1.6 s earlier (the context length), under the held frames.
 - [ComfyUI-H3-Motion-Context](https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context) 0.9.3 or later by
   NikoDemon80. It provides the chain nodes and **H3 Chain Upscale**, the upscale node at the end of the example
   workflow. The upscale node is part of Motion Context, not of this pack.
+  If you already have an older version, delete its folder in `custom_nodes` first, then install the latest one from
+  its GitHub page and restart ComfyUI. An older version fails with
+  `save() got an unexpected keyword argument 'conditioning'`.
 - [Comfyui-MMH3-UltimateUpscale](https://github.com/bbaudio-2025/Comfyui-MMH3-UltimateUpscale) (used by H3 Chain Upscale)
 - [ComfyUI-KJNodes](https://github.com/kijai/ComfyUI-KJNodes) (the SageAttention patch in the example workflow)
 
