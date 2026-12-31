@@ -2,7 +2,7 @@
  "id": "0ad5a237-8bd1-4ed8-b913-89ab63ecadf6",
  "revision": 0,
  "last_node_id": 99,
- "last_link_id": 34,
+ "last_link_id": 36,
  "nodes": [
   {
    "id": 1,
@@ -493,7 +493,7 @@
    "type": "RandomNoise",
    "pos": [
     1100,
-    680
+    1060
    ],
    "size": [
     360,
@@ -538,14 +538,14 @@
    "type": "BasicGuider",
    "pos": [
     1100,
-    812
+    1192
    ],
    "size": [
     360,
     46
    ],
    "flags": {},
-   "order": 15,
+   "order": 16,
    "mode": 0,
    "inputs": [
     {
@@ -582,7 +582,7 @@
    "type": "KSamplerSelect",
    "pos": [
     1100,
-    908
+    1288
    ],
    "size": [
     360,
@@ -626,7 +626,7 @@
    "type": "ManualSigmas",
    "pos": [
     1100,
-    1016
+    1396
    ],
    "size": [
     360,
@@ -670,14 +670,14 @@
    "type": "SamplerCustomAdvanced",
    "pos": [
     1100,
-    1124
+    1504
    ],
    "size": [
     360,
     106
    ],
    "flags": {},
-   "order": 16,
+   "order": 17,
    "mode": 0,
    "inputs": [
     {
@@ -745,7 +745,7 @@
     162
    ],
    "flags": {},
-   "order": 17,
+   "order": 18,
    "mode": 0,
    "inputs": [
     {
@@ -1027,7 +1027,7 @@
     902
    ],
    "flags": {},
-   "order": 18,
+   "order": 19,
    "mode": 0,
    "inputs": [
     {
@@ -1422,15 +1422,15 @@
    ]
   },
   {
-   "id": 98,
-   "type": "H3DirectorAudioLock",
+   "id": 97,
+   "type": "GeiruMotionContextAdapter",
    "pos": [
     1100,
     544
    ],
    "size": [
     360,
-    86
+    320
    ],
    "flags": {},
    "order": 14,
@@ -1447,6 +1447,69 @@
      "name": "latent",
      "type": "LATENT",
      "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "links": [
+      35
+     ]
+    },
+    {
+     "localized_name": "latent",
+     "name": "latent",
+     "type": "LATENT",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GeiruMotionContextAdapter",
+    "aux_id": "roycho87/geiru_context_suite"
+   },
+   "widgets_values": [
+    true,
+    "MC and Upscale",
+    1,
+    10.0,
+    "lighting blocks",
+    "31-33, 36-44, 47",
+    0,
+    1.0,
+    "linear",
+    "off"
+   ]
+  },
+  {
+   "id": 98,
+   "type": "H3DirectorAudioLock",
+   "pos": [
+    1100,
+    924
+   ],
+   "size": [
+    360,
+    86
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 35
+    },
+    {
+     "localized_name": "latent",
+     "name": "latent",
+     "type": "LATENT",
+     "link": 36
     },
     {
      "localized_name": "segment",
@@ -1870,7 +1933,7 @@
    27,
    80,
    0,
-   98,
+   97,
    0,
    "MODEL"
   ],
@@ -1878,7 +1941,7 @@
    28,
    42,
    2,
-   98,
+   97,
    1,
    "LATENT"
   ],
@@ -1929,6 +1992,22 @@
    99,
    3,
    "VAE"
+  ],
+  [
+   35,
+   97,
+   0,
+   98,
+   0,
+   "MODEL"
+  ],
+  [
+   36,
+   97,
+   1,
+   98,
+   1,
+   "LATENT"
   ]
  ],
  "groups": [

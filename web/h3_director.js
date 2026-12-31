@@ -60,6 +60,14 @@ const CSS = `
 .h3d textarea{width:100%;min-height:170px;resize:vertical;font:11.5px/1.4 Consolas,monospace;}
 .h3d button{flex:1;cursor:pointer;border:1px solid #555;background:#2a2a2a;color:#ddd;border-radius:4px;padding:6px 4px;font:12px sans-serif;}
 .h3d button:hover{background:#3a3a3a;} .h3d button:disabled{opacity:.4;cursor:default;}
+.h3d-ask{width:min(520px,90vw);box-sizing:border-box;margin:auto;padding:16px;background:#1e1e1e;color:#ddd;border:1px solid #555;border-radius:8px;font:13px sans-serif;}
+.h3d-ask::backdrop{background:rgba(0,0,0,.55);}
+.h3d-ask form{display:flex;flex-direction:column;gap:10px;margin:0;}
+.h3d-ask input,.h3d-ask textarea{width:100%;box-sizing:border-box;background:#111;color:#eee;border:1px solid #555;border-radius:4px;padding:8px;font:13px sans-serif;}
+.h3d-ask textarea{font-family:monospace;resize:vertical;}
+.h3d-ask .btns{display:flex;justify-content:flex-end;gap:8px;}
+.h3d-ask button{cursor:pointer;border:1px solid #555;background:#2a2a2a;color:#ddd;border-radius:4px;padding:6px 14px;font:13px sans-serif;}
+.h3d-ask button.yes{border-color:#6f8bbd;background:#1f2a3a;color:#c5d4ee;}
 .h3d button.go{border-color:#6f8bbd;background:#1f2a3a;color:#c5d4ee;}
 .h3d button.ok{border-color:#5e9a63;background:#1f3322;color:#cfe8d1;}
 .h3d button.small{flex:0 0 auto;padding:3px 8px;font-size:11px;}
@@ -162,6 +170,30 @@ function stopEvents(el) {
   for (const t of ["pointerdown", "mousedown", "pointerup", "mouseup", "click", "dblclick", "contextmenu", "wheel", "keydown", "keyup"]) {
     el.addEventListener(t, (e) => e.stopPropagation());
   }
+}
+// window.prompt() does not exist in the ComfyUI desktop app, so ask for text in our own dialog.
+// Gives back the text, or null when cancelled.
+function askText(title, { multiline = false, placeholder = "", ok = "OK" } = {}) {
+  css();
+  return new Promise((resolve) => {
+    const d = document.createElement("dialog");
+    d.className = "h3d-ask";
+    d.innerHTML = `<form><label></label>${multiline ? `<textarea rows="12"></textarea>` : `<input type="text" autocomplete="off"/>`}
+      <div class="btns"><button type="button" class="no">Cancel</button><button type="submit" class="yes"></button></div></form>`;
+    const f = d.querySelector("input,textarea");
+    d.querySelector("label").textContent = title;
+    d.querySelector(".yes").textContent = ok;
+    f.placeholder = placeholder;
+    stopEvents(d);
+    for (const t of ["paste", "copy", "cut"]) d.addEventListener(t, (e) => e.stopPropagation());
+    let out = null;
+    d.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); out = f.value; d.close(); });
+    d.querySelector(".no").addEventListener("click", () => d.close());
+    d.addEventListener("close", () => { d.remove(); resolve(out); });
+    document.body.appendChild(d);
+    d.showModal();
+    f.focus();
+  });
 }
 function nodesOf(graph) { return graph?._nodes || graph?.nodes || []; }
 function allNodes() {
@@ -637,8 +669,9 @@ class Desk {
   }
   async newProject() {
     if (this.running != null) return this.msg("Wait for the current run to finish.");
-    const name = (prompt("New project name (letters, numbers, - and _), e.g. dance01:", "") || "").trim();
+    const name = ((await askText("New project name (letters, numbers, - and _)", { placeholder: "dance01", ok: "Create" })) || "").trim();
     if (!name) return;
+    if (this.running != null) return this.msg("Wait for the current run to finish.");
     await this.projApi({ action: "create", name });
     const keep = (this.sb.pool?.length || this.sb.vpool?.length)
       && confirm("Keep the image and voice library in the new project?\n\nOK = keep them (same cast)\nCancel = start with an empty library");
@@ -839,8 +872,8 @@ class Desk {
     $(".psel").onchange = (e) => this.openProject(e.target.value).catch((err) => this.msg(String(err.message || err)));
     setTimeout(() => this.fillProjects(), 0);
     $(".exp").onclick = async () => { await navigator.clipboard.writeText(JSON.stringify(this.sb, null, 1)); this.msg("Storyboard copied."); };
-    $(".imp").onclick = () => {
-      const t = prompt("Paste a storyboard JSON ({\"segments\": [...]} or a list of segments):");
+    $(".imp").onclick = async () => {
+      const t = await askText("Paste a storyboard JSON ({\"segments\": [...]} or a list of segments)", { multiline: true, ok: "Import" });
       if (!t) return;
       try {
         const d = JSON.parse(t);
